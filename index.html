@@ -647,6 +647,15 @@
       box-shadow: 0 0 12px rgba(251, 191, 36, 0.25);
     }
 
+    .day-cell.is-today {
+      border-color: var(--crimson-bright);
+      box-shadow: 0 0 14px var(--crimson-glow);
+    }
+
+    .day-cell.is-future {
+      opacity: 0.55;
+    }
+
     .day-cell-num {
       font-family: 'Anton', sans-serif;
       font-size: 1.1rem;
@@ -931,7 +940,7 @@
         <span class="icon">💞</span>Mi Pareja
       </button>
       <button class="tab-btn" onclick="switchTab('mapa', this)">
-        <span class="icon">🗓️</span>30 Días
+        <span class="icon">🗓️</span><span id="nav-days-label">30 Días</span>
       </button>
       <button class="tab-btn" onclick="switchTab('citas', this)">
         <span class="icon">🎬</span>Planes & XO
@@ -948,6 +957,7 @@
         <div class="day-info-center">
           <div class="day-number-label" id="current-day-title">DÍA 1 / 30</div>
           <div class="day-date-label" id="current-day-date">22 de noviembre de 2026</div>
+          <div id="current-day-status-hint" style="font-size:0.68rem; font-weight:700; color:#fda4af; margin-top:2px;"></div>
         </div>
         <button class="day-nav-btn" onclick="changeDay(1)">▶</button>
       </div>
@@ -1020,11 +1030,11 @@
       </div>
     </section>
 
-    <!-- TAB 3: MAPA DE 30 DÍAS -->
+    <!-- TAB 3: MAPA DE DÍAS -->
     <section id="tab-mapa" class="tab-panel">
       <div class="card">
         <div class="card-title">
-          <span>🗓️ Mapa Cooperativo (22 Nov – 22 Dic)</span>
+          <span id="map-title-range">🗓️ Mapa Cooperativo (22 Nov – 22 Dic)</span>
         </div>
         <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:12px;">
           Toca cualquier día para inspeccionarlo o editarlo. Los días dorados son victorias conjuntas.
@@ -1340,10 +1350,29 @@
     };
 
     let activePlayer = Number(localStorage.getItem("dc_active_player")) || 1;
-    let selectedDay = 1;
     let APP_STATE = loadState();
+    let userManuallyChangedDay = false;
+    let selectedDay = computeTodayChallengeDay();
     let timerSeconds = 30 * 60;
     let timerInterval = null;
+
+    function computeTodayChallengeDay() {
+      const iso = (APP_STATE && APP_STATE.config && APP_STATE.config.startDate) || "2026-11-22";
+      const parts = iso.split("-").map(Number);
+      const start = (parts.length === 3 && parts[0]) ? new Date(parts[0], parts[1] - 1, parts[2]) : new Date(2026, 10, 22);
+      const total = Number(APP_STATE && APP_STATE.config && APP_STATE.config.totalDays) || 30;
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diff = Math.floor((today - start) / 86400000) + 1;
+      return Math.max(1, Math.min(total, diff));
+    }
+
+    function getRawDiffFromStart() {
+      const start = getStartDate();
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      return Math.floor((today - start) / 86400000) + 1;
+    }
 
     function loadState() {
       try {
@@ -1366,8 +1395,16 @@
     window.onRemoteStateUpdate = function(remoteState) {
       if (!remoteState) return;
       const prevNotifCount = (APP_STATE.notifications || []).length;
+      const prevStart = APP_STATE.config && APP_STATE.config.startDate;
+      const prevTotal = APP_STATE.config && APP_STATE.config.totalDays;
       APP_STATE = { ...structuredClone(DEFAULT_STATE), ...remoteState };
       localStorage.setItem("dopamina_cero_xo_state", JSON.stringify(APP_STATE));
+
+      const nextStart = APP_STATE.config && APP_STATE.config.startDate;
+      const nextTotal = APP_STATE.config && APP_STATE.config.totalDays;
+      if (!userManuallyChangedDay || prevStart !== nextStart || prevTotal !== nextTotal) {
+        selectedDay = computeTodayChallengeDay();
+      }
 
       const newNotifs = APP_STATE.notifications || [];
       if (newNotifs.length > prevNotifCount) {
@@ -1623,7 +1660,8 @@
 
       APP_STATE.config = { startDate, totalDays };
       APP_STATE.bonusXp = bonusXp;
-      if (selectedDay > totalDays) selectedDay = totalDays;
+      userManuallyChangedDay = false;
+      selectedDay = computeTodayChallengeDay();
       pushActivityNotification("👑 Admin @oggo actualizó la configuración del reto");
       saveState();
       closeModal("modal-admin");
@@ -1716,6 +1754,7 @@
     }
 
     function changeDay(delta) {
+      userManuallyChangedDay = true;
       selectedDay = Math.max(1, Math.min(getTotalDays(), selectedDay + delta));
       renderAll();
     }
@@ -1918,6 +1957,25 @@
         weekday: "long", day: "numeric", month: "long"
       });
 
+      const rawTodayDiff = getRawDiffFromStart();
+      const hintEl = document.getElementById("current-day-status-hint");
+      if (hintEl) {
+        if (rawTodayDiff < 1) {
+          hintEl.textContent = `⏳ El reto empieza en ${1 - rawTodayDiff} día(s)`;
+        } else if (rawTodayDiff > totalDays) {
+          hintEl.textContent = "🏁 Reto completado en el calendario";
+        } else if (selectedDay === rawTodayDiff) {
+          hintEl.textContent = "🔥 Estás en el día de hoy";
+        } else {
+          hintEl.textContent = `Hoy es Día ${rawTodayDiff}`;
+        }
+      }
+
+      const navDaysEl = document.getElementById("nav-days-label");
+      if (navDaysEl) navDaysEl.textContent = `${totalDays} Días`;
+      const mapRangeEl = document.getElementById("map-title-range");
+      if (mapRangeEl) mapRangeEl.textContent = `🗓️ Mapa Cooperativo (${fmtShort(startDt)} – ${fmtShort(endDt)})`;
+
       const myName = APP_STATE.players[activePlayer].name;
       document.getElementById("active-player-heading").textContent = myName;
       const myDay = getDayData(selectedDay)[activePlayer];
@@ -1969,9 +2027,11 @@
         dt.setDate(startDt.getDate() + (d - 1));
         const labelDt = dt.toLocaleDateString("es-ES", { day: "2-digit", month: "short" });
         const both = dObj[1].completed && dObj[2].completed;
+        const isToday = d === rawTodayDiff;
+        const isFuture = rawTodayDiff < 1 || d > rawTodayDiff;
         gridHTML += `
-          <div class="day-cell ${both ? "both-done" : ""}" onclick="selectedDay=${d}; switchTab('hoy', document.querySelector('.tab-btn'))">
-            <div class="day-cell-num">${d}</div>
+          <div class="day-cell ${both ? "both-done" : ""} ${isToday ? "is-today" : ""} ${isFuture ? "is-future" : ""}" onclick="userManuallyChangedDay=true; selectedDay=${d}; switchTab('hoy', document.querySelector('.tab-btn')); renderAll();">
+            <div class="day-cell-num">${d}${isToday ? ' <span style="font-size:0.62rem; color:var(--crimson-bright);">HOY</span>' : ''}</div>
             <div class="day-cell-date">${labelDt}</div>
             <div class="p-dots">
               <span class="p-dot ${dObj[1].completed ? "on" : ""}">P1</span>
