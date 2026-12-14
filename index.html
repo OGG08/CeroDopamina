@@ -239,7 +239,7 @@
       padding: 8px 10px;
       border-radius: 10px;
       border: 1.5px solid transparent;
-      cursor: pointer;
+      cursor: default;
       transition: 0.2s;
       background: rgba(255, 255, 255, 0.03);
     }
@@ -897,23 +897,23 @@
         <div class="hero-tagline">MENOS SCROLL · MÁS VIDA · SAVE YOUR TIME</div>
       </div>
 
-      <!-- Selector de Jugador Activo -->
+      <!-- Perfil del Jugador y Pareja -->
       <div class="players-strip">
-        <div class="player-card-mini selected" id="card-p1" onclick="selectActivePlayer(1)">
+        <div class="player-card-mini selected" id="card-p1">
           <div class="avatar-box" id="avatar-p1">🕷️</div>
           <div class="player-meta">
-            <input type="text" class="player-name-input" id="name-p1" value="Oliver" onclick="event.stopPropagation()" onchange="updatePlayerName(1, this.value)" />
-            <span class="player-role-tag" id="tag-p1">Controlando tú</span>
+            <input type="text" class="player-name-input" id="name-p1" value="Oliver" onchange="updatePlayerName(1, this.value)" />
+            <span class="player-role-tag" id="tag-p1">Tu perfil</span>
           </div>
         </div>
 
         <div class="vs-divider">XO</div>
 
-        <div class="player-card-mini" id="card-p2" onclick="selectActivePlayer(2)">
+        <div class="player-card-mini" id="card-p2">
           <div class="avatar-box" id="avatar-p2">❤️</div>
           <div class="player-meta">
-            <input type="text" class="player-name-input" id="name-p2" value="Mi Novia" onclick="event.stopPropagation()" onchange="updatePlayerName(2, this.value)" />
-            <span class="player-role-tag" id="tag-p2">Toca para cambiar</span>
+            <input type="text" class="player-name-input" id="name-p2" value="Mi Novia" onchange="updatePlayerName(2, this.value)" />
+            <span class="player-role-tag" id="tag-p2">Tu pareja</span>
           </div>
         </div>
       </div>
@@ -1907,10 +1907,12 @@
     // =========================================================================
     function renderAll() {
       [1, 2].forEach(p => {
-        document.getElementById(`name-p${p}`).value = APP_STATE.players[p].name;
+        const nameInp = document.getElementById(`name-p${p}`);
+        nameInp.value = APP_STATE.players[p].name;
+        nameInp.readOnly = activePlayer !== p;
         document.getElementById(`avatar-p${p}`).textContent = APP_STATE.players[p].avatar;
         document.getElementById(`card-p${p}`).classList.toggle("selected", activePlayer === p);
-        document.getElementById(`tag-p${p}`).textContent = activePlayer === p ? "Controlando tú" : "Toca para cambiar";
+        document.getElementById(`tag-p${p}`).textContent = activePlayer === p ? "Tu perfil" : "Tu pareja";
       });
 
       const startDt = getStartDate();
