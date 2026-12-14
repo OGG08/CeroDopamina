@@ -13,6 +13,7 @@ declare global {
     syncStateToDatabase?: (state: unknown) => void;
     onRemoteStateUpdate?: (remoteState: unknown) => void;
     onAuthStateChanged?: (session: XoSession | null) => void;
+    onRoomUsersLoaded?: (users: Array<{ username: string; display_name: string; player_slot: 1 | 2 }>) => void;
     xoLogin?: (username: string, password: string) => Promise<XoSession>;
     xoRegister?: (params: {
       username: string;
@@ -134,6 +135,16 @@ async function subscribeAndLoadRoom() {
     } catch {
       // ignore
     }
+  }
+
+  // Sincronizar nombres reales de los usuarios registrados en esta sala
+  const { data: roomUsers } = await supabase
+    .from('xo_users')
+    .select('username, display_name, player_slot')
+    .eq('room_code', roomCode);
+
+  if (roomUsers && roomUsers.length > 0 && typeof window.onRoomUsersLoaded === 'function') {
+    window.onRoomUsersLoaded(roomUsers as Array<{ username: string; display_name: string; player_slot: 1 | 2 }>);
   }
 
   activeChannel = supabase

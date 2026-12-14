@@ -1303,8 +1303,8 @@
         totalDays: 30
       },
       players: {
-        1: { name: "Oliver", avatar: "🕷️" },
-        2: { name: "Mi Novia", avatar: "❤️" }
+        1: { name: "Jugador 1", avatar: "🕷️" },
+        2: { name: "Jugador 2", avatar: "❤️" }
       },
       days: {},
       weeklyDates: [
@@ -1480,8 +1480,23 @@
       localStorage.setItem("dc_active_player", activePlayer);
       if (session.display_name && APP_STATE.players[activePlayer]) {
         APP_STATE.players[activePlayer].name = session.display_name;
+        saveState();
+      } else {
+        renderAll();
       }
-      renderAll();
+    };
+
+    window.onRoomUsersLoaded = function(users) {
+      if (!Array.isArray(users)) return;
+      let changed = false;
+      users.forEach(u => {
+        const name = (u.display_name || u.username || "").trim();
+        if (name && APP_STATE.players[u.player_slot] && APP_STATE.players[u.player_slot].name !== name) {
+          APP_STATE.players[u.player_slot].name = name;
+          changed = true;
+        }
+      });
+      if (changed) saveState();
     };
 
     function getStartDate() {
