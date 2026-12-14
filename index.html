@@ -846,6 +846,108 @@
       margin-top: 3px;
     }
 
+    @media (max-width: 679px) {
+      body {
+        min-height: 100dvh;
+        padding-bottom: calc(92px + env(safe-area-inset-bottom));
+      }
+
+      .container {
+        padding: 10px 10px 16px;
+      }
+
+      .hero-banner {
+        padding: 14px 12px;
+        border-radius: 16px;
+        margin-bottom: 12px;
+      }
+
+      .top-utility-bar {
+        gap: 6px;
+        margin-bottom: 10px;
+      }
+
+      .xo-badge {
+        font-size: 0.72rem;
+        padding: 4px 10px;
+        letter-spacing: 1.2px;
+      }
+
+      .utility-actions {
+        gap: 5px;
+      }
+
+      .btn-pill {
+        font-size: 0.7rem;
+        padding: 5px 9px;
+      }
+
+      .nav-tabs {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 50;
+        margin-bottom: 0;
+        gap: 4px;
+        padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+        background: rgba(9, 5, 10, 0.95);
+        backdrop-filter: blur(12px);
+        border-top: 1.5px solid var(--crimson);
+        box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.75);
+      }
+
+      .tab-btn {
+        border-radius: 10px;
+        padding: 7px 2px;
+        font-size: 0.65rem;
+        gap: 2px;
+      }
+
+      .tab-btn span.icon {
+        font-size: 1.15rem;
+      }
+
+      .card {
+        padding: 14px 12px;
+        border-radius: 14px;
+      }
+
+      .habit-item {
+        min-height: 46px;
+        padding: 10px;
+      }
+
+      .screen-time-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+
+      .st-option {
+        padding: 11px 6px;
+        font-size: 0.78rem;
+      }
+
+      .days-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+      }
+
+      .input-dark {
+        font-size: 16px;
+      }
+
+      .modal-box {
+        max-height: 88dvh;
+        padding: 15px;
+      }
+
+      .comic-toast {
+        bottom: calc(82px + env(safe-area-inset-bottom));
+        font-size: 0.92rem;
+      }
+    }
+
     @media (min-width: 680px) {
       .rules-trio { grid-template-columns: repeat(3, 1fr); }
       .days-grid { grid-template-columns: repeat(6, 1fr); }
