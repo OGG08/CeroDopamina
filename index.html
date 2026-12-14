@@ -872,6 +872,7 @@
           <span class="btn-pill" id="sync-status-pill" style="cursor:default;">⏳ Conectando...</span>
           <span class="btn-pill" style="cursor:default;">👤 <span id="logged-user-label">Sin sesión</span></span>
           <span class="btn-pill" style="cursor:default;">🔑 <span id="room-code-label">---</span></span>
+          <button class="btn-pill" id="btn-open-admin" style="display:none; border-color:var(--gold); color:var(--gold);" onclick="openAdminModal()">👑 Admin</button>
           <button class="btn-pill" id="btn-open-notifs" onclick="openNotifModal()">
             🔔 Avisos <span class="notif-badge" id="notif-count">0</span>
           </button>
@@ -881,7 +882,7 @@
       </div>
 
       <div class="hero-titles">
-        <div class="hero-kicker">22 Nov – 22 Dic · Dos jugadores. Un mismo objetivo ♡</div>
+        <div class="hero-kicker" id="hero-date-range">22 Nov – 22 Dic · Dos jugadores. Un mismo objetivo ♡</div>
         <h1 class="hero-main-title">DOPAMINA CERO</h1>
         <div class="hero-sub">Reto en pareja</div>
         <div class="hero-tagline">MENOS SCROLL · MÁS VIDA · SAVE YOUR TIME</div>
@@ -1150,6 +1151,36 @@
     </div>
   </div>
 
+  <!-- Modal Admin (solo usuario oggo) -->
+  <div class="modal-overlay" id="modal-admin" onclick="if(event.target===this) closeModal('modal-admin')">
+    <div class="modal-box">
+      <div class="card-title">
+        <span>👑 Panel Admin · @oggo</span>
+        <button class="btn-pill" onclick="closeModal('modal-admin')">✕</button>
+      </div>
+      <p style="font-size:0.76rem; color:var(--text-muted); margin-bottom:12px;">
+        Ajusta la fecha de inicio, duración, XP o reinicia el reto para toda la sala en tiempo real.
+      </p>
+
+      <label style="font-size:0.76rem; font-weight:700; display:block; margin-top:8px;">📅 Fecha de inicio del reto:</label>
+      <input type="date" id="admin-start-date" class="input-dark" />
+
+      <label style="font-size:0.76rem; font-weight:700; display:block; margin-top:10px;">🗓️ Duración total (días):</label>
+      <input type="number" id="admin-total-days" min="7" max="90" class="input-dark" />
+
+      <label style="font-size:0.76rem; font-weight:700; display:block; margin-top:10px;">⚡ Bonus XP global de pareja:</label>
+      <input type="number" id="admin-bonus-xp" step="50" class="input-dark" />
+
+      <button class="btn-action btn-crimson" style="margin-top:14px; padding:11px;" onclick="saveAdminSettings()">
+        Guardar cambios en tiempo real
+      </button>
+
+      <button class="btn-action" style="margin-top:8px; padding:10px; background:rgba(255,255,255,0.06); border:1px solid var(--crimson); color:#fda4af;" onclick="resetChallengeProgress()">
+        🗑️ Reiniciar progreso de días
+      </button>
+    </div>
+  </div>
+
   <!-- Modal Notificaciones -->
   <div class="modal-overlay" id="modal-notifs" onclick="if(event.target===this) closeModal('modal-notifs')">
     <div class="modal-box">
@@ -1198,9 +1229,6 @@
     // =========================================================================
     // CONFIGURACIÓN Y ESTADO CENTRAL (CONECTADO A SUPABASE EN TIEMPO REAL)
     // =========================================================================
-    const START_DATE = new Date(2026, 10, 22); // 22 Noviembre 2026
-    const TOTAL_DAYS = 30;
-
     const HABITS_DEF = [
       { id: 'no_social', label: '0% Redes sociales / vídeos cortos (TikTok, Reels, YT)' },
       { id: 'chat_30', label: '🗣️ 30+ min de charla real sin teléfonos' },
@@ -1232,6 +1260,10 @@
     const AVATAR_OPTIONS = ["🕷️", "🕸️", "❤️", "✝️", "🦇", "🌙", "🔥", "👑"];
 
     const DEFAULT_STATE = {
+      config: {
+        startDate: "2026-11-22",
+        totalDays: 30
+      },
       players: {
         1: { name: "Oliver", avatar: "🕷️" },
         2: { name: "Mi Novia", avatar: "❤️" }
@@ -1369,11 +1401,16 @@
     }
 
     window.onAuthStateChanged = function(session) {
+      const adminBtn = document.getElementById("btn-open-admin");
       if (!session) {
+        if (adminBtn) adminBtn.style.display = "none";
         document.getElementById("modal-auth").classList.add("open");
         return;
       }
       document.getElementById("modal-auth").classList.remove("open");
+      if (adminBtn) {
+        adminBtn.style.display = session.username === "oggo" ? "inline-flex" : "none";
+      }
       activePlayer = session.player_slot;
       localStorage.setItem("dc_active_player", activePlayer);
       if (session.display_name && APP_STATE.players[activePlayer]) {
@@ -1381,6 +1418,54 @@
       }
       renderAll();
     };
+
+    function getStartDate() {
+      const iso = (APP_STATE.config && APP_STATE.config.startDate) || "2026-11-22";
+      const parts = iso.split("-").map(Number);
+      if (parts.length === 3 && parts[0] && parts[1] && parts[2]) {
+        return new Date(parts[0], parts[1] - 1, parts[2]);
+      }
+      return new Date(2026, 10, 22);
+    }
+
+    function getTotalDays() {
+      const n = Number(APP_STATE.config && APP_STATE.config.totalDays);
+      return Number.isFinite(n) && n >= 7 && n <= 90 ? n : 30;
+    }
+
+    function openAdminModal() {
+      const session = typeof window.getXoSession === "function" ? window.getXoSession() : null;
+      if (!session || session.username !== "oggo") return;
+      document.getElementById("admin-start-date").value = (APP_STATE.config && APP_STATE.config.startDate) || "2026-11-22";
+      document.getElementById("admin-total-days").value = getTotalDays();
+      document.getElementById("admin-bonus-xp").value = APP_STATE.bonusXp || 0;
+      document.getElementById("modal-admin").classList.add("open");
+    }
+
+    function saveAdminSettings() {
+      const startDate = document.getElementById("admin-start-date").value || "2026-11-22";
+      const totalDays = Math.max(7, Math.min(90, Number(document.getElementById("admin-total-days").value) || 30));
+      const bonusXp = Number(document.getElementById("admin-bonus-xp").value) || 0;
+
+      APP_STATE.config = { startDate, totalDays };
+      APP_STATE.bonusXp = bonusXp;
+      if (selectedDay > totalDays) selectedDay = totalDays;
+      pushActivityNotification("👑 Admin @oggo actualizó la configuración del reto");
+      saveState();
+      closeModal("modal-admin");
+      showComicToast("¡Configuración del reto actualizada!");
+    }
+
+    function resetChallengeProgress() {
+      if (!confirm("¿Seguro que quieres reiniciar el progreso de los días de la sala?")) return;
+      APP_STATE.days = {};
+      APP_STATE.bonusXp = 0;
+      selectedDay = 1;
+      pushActivityNotification("👑 Admin @oggo reinició el progreso del reto");
+      saveState();
+      closeModal("modal-admin");
+      showComicToast("Progreso reiniciado");
+    }
 
     // =========================================================================
     // SISTEMA DE NOTIFICACIONES PUSH / NAVEGADOR + RECORDATORIO DIARIO
@@ -1457,7 +1542,7 @@
     }
 
     function changeDay(delta) {
-      selectedDay = Math.max(1, Math.min(TOTAL_DAYS, selectedDay + delta));
+      selectedDay = Math.max(1, Math.min(getTotalDays(), selectedDay + delta));
       renderAll();
     }
 
@@ -1615,10 +1700,20 @@
         document.getElementById(`tag-p${p}`).textContent = activePlayer === p ? "Controlando tú" : "Toca para cambiar";
       });
 
+      const startDt = getStartDate();
+      const totalDays = getTotalDays();
+      const endDt = new Date(startDt);
+      endDt.setDate(startDt.getDate() + (totalDays - 1));
+      const fmtShort = (d) => d.toLocaleDateString("es-ES", { day: "numeric", month: "short" });
+      const kickerEl = document.getElementById("hero-date-range");
+      if (kickerEl) {
+        kickerEl.textContent = `${fmtShort(startDt)} – ${fmtShort(endDt)} · Dos jugadores. Un mismo objetivo ♡`;
+      }
+
       let completedCount = 0;
       let sharedStreak = 0;
       let tempStreak = 0;
-      for (let d = 1; d <= TOTAL_DAYS; d++) {
+      for (let d = 1; d <= totalDays; d++) {
         const dayObj = getDayData(d);
         if (dayObj[1].completed) completedCount++;
         if (dayObj[2].completed) completedCount++;
@@ -1642,9 +1737,9 @@
       document.getElementById("xp-counter").textContent = `${totalXp} XP`;
       document.getElementById("xp-progress-fill").style.width = `${Math.min(100, (totalXp / 6000) * 100)}%`;
 
-      const dateObj = new Date(START_DATE);
-      dateObj.setDate(START_DATE.getDate() + (selectedDay - 1));
-      document.getElementById("current-day-title").textContent = `DÍA ${selectedDay} / ${TOTAL_DAYS}`;
+      const dateObj = new Date(startDt);
+      dateObj.setDate(startDt.getDate() + (selectedDay - 1));
+      document.getElementById("current-day-title").textContent = `DÍA ${selectedDay} / ${totalDays}`;
       document.getElementById("current-day-date").textContent = dateObj.toLocaleDateString("es-ES", {
         weekday: "long", day: "numeric", month: "long"
       });
@@ -1678,12 +1773,12 @@
       const partnerName = APP_STATE.players[partnerId].name;
       const partnerDay = getDayData(selectedDay)[partnerId];
       let partnerTotalDays = 0;
-      for (let d = 1; d <= TOTAL_DAYS; d++) {
+      for (let d = 1; d <= totalDays; d++) {
         if (getDayData(d)[partnerId].completed) partnerTotalDays++;
       }
 
       document.getElementById("partner-panel-title").textContent = `${APP_STATE.players[partnerId].avatar} Estado de ${partnerName}`;
-      document.getElementById("partner-days-count").textContent = `${partnerTotalDays} / 30 días`;
+      document.getElementById("partner-days-count").textContent = `${partnerTotalDays} / ${totalDays} días`;
       document.getElementById("partner-view-day").textContent = `Día ${selectedDay}`;
       document.getElementById("partner-screentime").textContent = partnerDay.screenTime || "Sin registrar aún";
       document.getElementById("partner-day-status").textContent = partnerDay.completed ? "✅ ¡Día completado!" : "⏳ En progreso";
@@ -1694,10 +1789,10 @@
 
       const grid = document.getElementById("days-grid");
       let gridHTML = "";
-      for (let d = 1; d <= TOTAL_DAYS; d++) {
+      for (let d = 1; d <= totalDays; d++) {
         const dObj = getDayData(d);
-        const dt = new Date(START_DATE);
-        dt.setDate(START_DATE.getDate() + (d - 1));
+        const dt = new Date(startDt);
+        dt.setDate(startDt.getDate() + (d - 1));
         const labelDt = dt.toLocaleDateString("es-ES", { day: "2-digit", month: "short" });
         const both = dObj[1].completed && dObj[2].completed;
         gridHTML += `
