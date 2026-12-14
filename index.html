@@ -897,27 +897,6 @@
         <div class="hero-tagline">MENOS SCROLL · MÁS VIDA · SAVE YOUR TIME</div>
       </div>
 
-      <!-- Perfil del Jugador y Pareja -->
-      <div class="players-strip">
-        <div class="player-card-mini selected" id="card-p1">
-          <div class="avatar-box" id="avatar-p1">🕷️</div>
-          <div class="player-meta">
-            <input type="text" class="player-name-input" id="name-p1" value="Oliver" onchange="updatePlayerName(1, this.value)" />
-            <span class="player-role-tag" id="tag-p1">Tu perfil</span>
-          </div>
-        </div>
-
-        <div class="vs-divider">XO</div>
-
-        <div class="player-card-mini" id="card-p2">
-          <div class="avatar-box" id="avatar-p2">❤️</div>
-          <div class="player-meta">
-            <input type="text" class="player-name-input" id="name-p2" value="Mi Novia" onchange="updatePlayerName(2, this.value)" />
-            <span class="player-role-tag" id="tag-p2">Tu pareja</span>
-          </div>
-        </div>
-      </div>
-
       <!-- Barra XP y Nivel -->
       <div class="xp-bar-container">
         <div class="xp-header">
@@ -1908,11 +1887,15 @@
     function renderAll() {
       [1, 2].forEach(p => {
         const nameInp = document.getElementById(`name-p${p}`);
+        if (!nameInp) return;
         nameInp.value = APP_STATE.players[p].name;
         nameInp.readOnly = activePlayer !== p;
-        document.getElementById(`avatar-p${p}`).textContent = APP_STATE.players[p].avatar;
-        document.getElementById(`card-p${p}`).classList.toggle("selected", activePlayer === p);
-        document.getElementById(`tag-p${p}`).textContent = activePlayer === p ? "Tu perfil" : "Tu pareja";
+        const avEl = document.getElementById(`avatar-p${p}`);
+        if (avEl) avEl.textContent = APP_STATE.players[p].avatar;
+        const cardEl = document.getElementById(`card-p${p}`);
+        if (cardEl) cardEl.classList.toggle("selected", activePlayer === p);
+        const tagEl = document.getElementById(`tag-p${p}`);
+        if (tagEl) tagEl.textContent = activePlayer === p ? "Tu perfil" : "Tu pareja";
       });
 
       const startDt = getStartDate();
