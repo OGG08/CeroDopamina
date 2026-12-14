@@ -23,6 +23,9 @@ declare global {
     }) => Promise<XoSession>;
     xoLogout?: () => Promise<void>;
     getXoSession?: () => XoSession | null;
+    xoAdminListUsers?: () => Promise<Array<{ username: string; display_name: string; player_slot: 1 | 2 }>>;
+    xoAdminUpdateUserSlot?: (username: string, slot: 1 | 2) => Promise<void>;
+    xoAdminResetPassword?: (username: string, newPassword: string) => Promise<void>;
   }
 }
 
@@ -298,6 +301,66 @@ window.xoLogout = async function () {
 };
 
 window.getXoSession = () => currentSession;
+
+window.xoAdminListUsers = async function () {
+  if (!currentSession || currentSession.username !== 'oggo') return [];
+  if (!isSupabaseConfigured || !supabase) {
+    const localUsers = JSON.parse(localStorage.getItem(LOCAL_USERS_KEY) || '{}') as Record<
+      string,
+      XoSession
+    >;
+    return Object.values(localUsers).filter((u) => u.room_code === currentSession?.room_code);
+  }
+  const { data, error } = await supabase
+    .from('xo_users')
+    .select('username, display_name, player_slot')
+    .eq('room_code', currentSession.room_code)
+    .order('created_at', { ascending: true });
+  if (error) throw new Error(error.message);
+  return (data ?? []) as Array<{ username: string; display_name: string; player_slot: 1 | 2 }>;
+};
+
+window.xoAdminUpdateUserSlot = async function (username: string, slot: 1 | 2) {
+  if (!currentSession || currentSession.username !== 'oggo') return;
+  if (!isSupabaseConfigured || !supabase) {
+    const localUsers = JSON.parse(localStorage.getItem(LOCAL_USERS_KEY) || '{}') as Record<
+      string,
+      XoSession & { password_hash: string }
+    >;
+    if (localUsers[username]) {
+      localUsers[username].player_slot = slot;
+      localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(localUsers));
+    }
+    return;
+  }
+  const { error } = await supabase
+    .from('xo_users')
+    .update({ player_slot: slot })
+    .eq('username', username);
+  if (error) throw new Error(error.message);
+};
+
+window.xoAdminResetPassword = async function (username: string, newPassword: string) {
+  if (!currentSession || currentSession.username !== 'oggo') return;
+  if (newPassword.length < 4) throw new Error('Mínimo 4 caracteres.');
+  const passwordHash = await hashPassword(newPassword);
+  if (!isSupabaseConfigured || !supabase) {
+    const localUsers = JSON.parse(localStorage.getItem(LOCAL_USERS_KEY) || '{}') as Record<
+      string,
+      XoSession & { password_hash: string }
+    >;
+    if (localUsers[username]) {
+      localUsers[username].password_hash = passwordHash;
+      localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(localUsers));
+    }
+    return;
+  }
+  const { error } = await supabase
+    .from('xo_users')
+    .update({ password_hash: passwordHash })
+    .eq('username', username);
+  if (error) throw new Error(error.message);
+};
 
 window.syncStateToDatabase = function (state: unknown) {
   if (isApplyingRemote || !currentSession || !isSupabaseConfigured || !supabase) return;

@@ -1153,31 +1153,80 @@
 
   <!-- Modal Admin (solo usuario oggo) -->
   <div class="modal-overlay" id="modal-admin" onclick="if(event.target===this) closeModal('modal-admin')">
-    <div class="modal-box">
+    <div class="modal-box" style="max-width:520px;">
       <div class="card-title">
         <span>👑 Panel Admin · @oggo</span>
         <button class="btn-pill" onclick="closeModal('modal-admin')">✕</button>
       </div>
       <p style="font-size:0.76rem; color:var(--text-muted); margin-bottom:12px;">
-        Ajusta la fecha de inicio, duración, XP o reinicia el reto para toda la sala en tiempo real.
+        Control total de la sala en tiempo real.
       </p>
 
-      <label style="font-size:0.76rem; font-weight:700; display:block; margin-top:8px;">📅 Fecha de inicio del reto:</label>
-      <input type="date" id="admin-start-date" class="input-dark" />
+      <!-- 1. Fechas, Duración y XP -->
+      <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:12px; margin-bottom:12px;">
+        <div style="font-size:0.78rem; font-weight:800; color:var(--gold); margin-bottom:6px;">📅 CONFIGURACIÓN DEL RETO</div>
+        <label style="font-size:0.74rem; font-weight:700; display:block; margin-top:6px;">Fecha de inicio:</label>
+        <input type="date" id="admin-start-date" class="input-dark" />
 
-      <label style="font-size:0.76rem; font-weight:700; display:block; margin-top:10px;">🗓️ Duración total (días):</label>
-      <input type="number" id="admin-total-days" min="7" max="90" class="input-dark" />
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
+          <div>
+            <label style="font-size:0.74rem; font-weight:700; display:block;">Duración (días):</label>
+            <input type="number" id="admin-total-days" min="7" max="90" class="input-dark" />
+          </div>
+          <div>
+            <label style="font-size:0.74rem; font-weight:700; display:block;">Bonus XP global:</label>
+            <input type="number" id="admin-bonus-xp" step="50" class="input-dark" />
+          </div>
+        </div>
 
-      <label style="font-size:0.76rem; font-weight:700; display:block; margin-top:10px;">⚡ Bonus XP global de pareja:</label>
-      <input type="number" id="admin-bonus-xp" step="50" class="input-dark" />
+        <button class="btn-action btn-crimson" style="margin-top:10px;" onclick="saveAdminSettings()">
+          Guardar fechas y XP
+        </button>
+      </div>
 
-      <button class="btn-action btn-crimson" style="margin-top:14px; padding:11px;" onclick="saveAdminSettings()">
-        Guardar cambios en tiempo real
-      </button>
+      <!-- 2. Corregir cualquier día de ambos jugadores -->
+      <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:12px; margin-bottom:12px;">
+        <div style="font-size:0.78rem; font-weight:800; color:var(--gold); margin-bottom:6px;">✅ CORREGIR DÍAS PASADOS</div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-size:0.76rem; font-weight:700;">Día:</span>
+          <input type="number" id="admin-fix-day" min="1" max="90" value="1" class="input-dark" style="width:80px; margin-top:0;" onchange="refreshAdminDayButtons()" />
+          <button type="button" class="btn-pill" id="admin-toggle-p1" style="flex:1; justify-content:center;" onclick="adminTogglePlayerDay(1)">J1</button>
+          <button type="button" class="btn-pill" id="admin-toggle-p2" style="flex:1; justify-content:center;" onclick="adminTogglePlayerDay(2)">J2</button>
+        </div>
+      </div>
 
-      <button class="btn-action" style="margin-top:8px; padding:10px; background:rgba(255,255,255,0.06); border:1px solid var(--crimson); color:#fda4af;" onclick="resetChallengeProgress()">
-        🗑️ Reiniciar progreso de días
-      </button>
+      <!-- 3. Gestión de Cuentas de la Sala -->
+      <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:12px; margin-bottom:12px;">
+        <div style="font-size:0.78rem; font-weight:800; color:var(--gold); margin-bottom:6px;">👥 USUARIOS DE LA SALA</div>
+        <div id="admin-users-list" style="font-size:0.76rem; color:var(--text-muted);">Cargando usuarios...</div>
+      </div>
+
+      <!-- 4. Personalizar Premios y Citas -->
+      <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:12px; margin-bottom:12px;">
+        <div style="font-size:0.78rem; font-weight:800; color:var(--gold); margin-bottom:6px;">🏆 DÍAS DE DESBLOQUEO Y CITAS</div>
+        <div id="admin-rewards-days"></div>
+        <div id="admin-dates-titles" style="margin-top:8px;"></div>
+        <button class="btn-action btn-crimson" style="margin-top:10px;" onclick="saveAdminRewardsAndDates()">
+          Guardar premios y citas
+        </button>
+      </div>
+
+      <!-- 5. Aviso Global, Backup y Reset -->
+      <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:12px;">
+        <div style="font-size:0.78rem; font-weight:800; color:var(--gold); margin-bottom:6px;">📣 AVISO GLOBAL & COPIA</div>
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <input type="text" id="admin-broadcast-msg" class="input-dark" style="margin-top:0;" placeholder="Anuncio para tu pareja..." />
+          <button class="btn-action btn-crimson" style="width:auto; padding:0 12px;" onclick="sendAdminBroadcast()">Enviar</button>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button class="btn-action" style="background:rgba(34,211,238,0.14); border:1px solid var(--neon-cyan); color:#cffafe;" onclick="exportBackupJson()">
+            💾 Exportar JSON
+          </button>
+          <button class="btn-action" style="background:rgba(225,29,72,0.14); border:1px solid var(--crimson); color:#fda4af;" onclick="resetChallengeProgress()">
+            🗑️ Reiniciar días
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1439,7 +1488,132 @@
       document.getElementById("admin-start-date").value = (APP_STATE.config && APP_STATE.config.startDate) || "2026-11-22";
       document.getElementById("admin-total-days").value = getTotalDays();
       document.getElementById("admin-bonus-xp").value = APP_STATE.bonusXp || 0;
+      document.getElementById("admin-fix-day").value = selectedDay;
+
+      refreshAdminDayButtons();
+      renderAdminRewardsAndDates();
+      loadAdminUsersList();
       document.getElementById("modal-admin").classList.add("open");
+    }
+
+    function refreshAdminDayButtons() {
+      const d = Math.max(1, Math.min(getTotalDays(), Number(document.getElementById("admin-fix-day").value) || 1));
+      const dayObj = getDayData(d);
+      const b1 = document.getElementById("admin-toggle-p1");
+      const b2 = document.getElementById("admin-toggle-p2");
+      b1.classList.toggle("active", !!dayObj[1].completed);
+      b2.classList.toggle("active", !!dayObj[2].completed);
+      b1.textContent = `${dayObj[1].completed ? "✅" : "⬜"} ${APP_STATE.players[1].name}`;
+      b2.textContent = `${dayObj[2].completed ? "✅" : "⬜"} ${APP_STATE.players[2].name}`;
+    }
+
+    function adminTogglePlayerDay(slot) {
+      const d = Math.max(1, Math.min(getTotalDays(), Number(document.getElementById("admin-fix-day").value) || 1));
+      const dayObj = getDayData(d);
+      dayObj[slot].completed = !dayObj[slot].completed;
+      pushActivityNotification(`👑 Admin @oggo ${dayObj[slot].completed ? "marcó" : "desmarcó"} el Día ${d} de ${APP_STATE.players[slot].name}`);
+      saveState();
+      refreshAdminDayButtons();
+    }
+
+    async function loadAdminUsersList() {
+      const container = document.getElementById("admin-users-list");
+      if (typeof window.xoAdminListUsers !== "function") return;
+      try {
+        const users = await window.xoAdminListUsers();
+        if (!users.length) {
+          container.textContent = "No hay usuarios registrados en esta sala.";
+          return;
+        }
+        container.innerHTML = users.map(u => `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.06);">
+            <div>
+              <strong style="color:#fff;">@${u.username}</strong>
+              <span style="color:var(--text-muted);"> (${u.display_name})</span>
+            </div>
+            <div style="display:flex; gap:4px;">
+              <button class="btn-pill" style="padding:3px 8px; font-size:0.7rem;" onclick="adminSwitchUserSlot('${u.username}', ${u.player_slot === 1 ? 2 : 1})">
+                J${u.player_slot} ⇄
+              </button>
+              <button class="btn-pill" style="padding:3px 8px; font-size:0.7rem;" onclick="adminResetUserPwd('${u.username}')">
+                🔑 Clave
+              </button>
+            </div>
+          </div>
+        `).join("");
+      } catch (e) {
+        container.textContent = "Error cargando usuarios.";
+      }
+    }
+
+    async function adminSwitchUserSlot(username, nextSlot) {
+      try {
+        await window.xoAdminUpdateUserSlot(username, nextSlot);
+        showComicToast(`@${username} ahora es Jugador ${nextSlot}`);
+        loadAdminUsersList();
+      } catch (e) {
+        showComicToast(e.message || "Error cambiando jugador");
+      }
+    }
+
+    async function adminResetUserPwd(username) {
+      const pwd = prompt(`Nueva contraseña para @${username} (mín. 4 caracteres):`);
+      if (!pwd) return;
+      try {
+        await window.xoAdminResetPassword(username, pwd);
+        showComicToast(`Contraseña de @${username} actualizada`);
+      } catch (e) {
+        showComicToast(e.message || "Error actualizando contraseña");
+      }
+    }
+
+    function renderAdminRewardsAndDates() {
+      document.getElementById("admin-rewards-days").innerHTML = APP_STATE.rewards.map((r, i) => `
+        <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px;">
+          <input type="number" id="admin-rew-day-${i}" min="1" max="90" value="${r.day}" class="input-dark" style="width:65px; margin-top:0;" />
+          <input type="text" id="admin-rew-title-${i}" value="${r.title}" class="input-dark" style="margin-top:0;" />
+        </div>
+      `).join("");
+
+      document.getElementById("admin-dates-titles").innerHTML = APP_STATE.weeklyDates.map((w, i) => `
+        <input type="text" id="admin-date-title-${i}" value="${w.title}" class="input-dark" style="margin-top:6px;" placeholder="Título Cita ${i + 1}" />
+      `).join("");
+    }
+
+    function saveAdminRewardsAndDates() {
+      APP_STATE.rewards.forEach((r, i) => {
+        const dEl = document.getElementById(`admin-rew-day-${i}`);
+        const tEl = document.getElementById(`admin-rew-title-${i}`);
+        if (dEl) r.day = Math.max(1, Math.min(90, Number(dEl.value) || r.day));
+        if (tEl && tEl.value.trim()) r.title = tEl.value.trim();
+      });
+      APP_STATE.weeklyDates.forEach((w, i) => {
+        const wEl = document.getElementById(`admin-date-title-${i}`);
+        if (wEl && wEl.value.trim()) w.title = wEl.value.trim();
+      });
+      saveState();
+      showComicToast("¡Premios y citas actualizados!");
+    }
+
+    function sendAdminBroadcast() {
+      const inp = document.getElementById("admin-broadcast-msg");
+      const text = inp.value.trim();
+      if (!text) return;
+      pushActivityNotification(`📣 @oggo: ${text}`);
+      inp.value = "";
+      saveState();
+      showComicToast("Anuncio enviado a la sala");
+    }
+
+    function exportBackupJson() {
+      const blob = new Blob([JSON.stringify(APP_STATE, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `dopamina-cero-xo-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showComicToast("Copia JSON descargada");
     }
 
     function saveAdminSettings() {
