@@ -870,11 +870,13 @@
         <div class="xo-badge">X<span class="xo-heart">❤</span>O · AFTER HOURS EDITION</div>
         <div class="utility-actions">
           <span class="btn-pill" id="sync-status-pill" style="cursor:default;">⏳ Conectando...</span>
-          <button class="btn-pill" onclick="openRoomModal()">🔑 Sala: <span id="room-code-label">XO-2026</span></button>
+          <span class="btn-pill" style="cursor:default;">👤 <span id="logged-user-label">Sin sesión</span></span>
+          <span class="btn-pill" style="cursor:default;">🔑 <span id="room-code-label">---</span></span>
           <button class="btn-pill" id="btn-open-notifs" onclick="openNotifModal()">
             🔔 Avisos <span class="notif-badge" id="notif-count">0</span>
           </button>
           <button class="btn-pill" onclick="openAvatarModal()">🕷️ Emblemas</button>
+          <button class="btn-pill" onclick="handleLogout()">🚪 Salir</button>
         </div>
       </div>
 
@@ -1111,19 +1113,39 @@
   <!-- Toast estilo Cómic -->
   <div class="comic-toast" id="comic-toast">¡COMBO XO!</div>
 
-  <!-- Modal Sala Compartida -->
-  <div class="modal-overlay" id="modal-room" onclick="if(event.target===this) closeModal('modal-room')">
+  <!-- Modal Acceso por Usuario -->
+  <div class="modal-overlay" id="modal-auth">
     <div class="modal-box">
       <div class="card-title">
-        <span>🔑 Sala Compartida XO</span>
-        <button class="btn-pill" onclick="closeModal('modal-room')">✕</button>
+        <span>👤 Acceso XO por Usuario</span>
       </div>
-      <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:10px;">
-        Pon el mismo código en ambos móviles para sincronizar vuestro progreso en tiempo real.
+      <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:12px;">
+        Cada uno entra con su usuario y contraseña. Poned el mismo <strong>Código de Pareja</strong> para sincronizaros en tiempo real.
       </p>
-      <input type="text" id="room-code-input" class="input-dark" style="text-transform:uppercase; font-weight:800; letter-spacing:2px;" placeholder="EJ: XO-2026" />
-      <button class="btn-action btn-crimson" style="margin-top:12px;" onclick="submitRoomCode()">
-        Conectar a esta sala
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
+        <button class="btn-pill active" id="auth-tab-login" style="justify-content:center;" onclick="switchAuthMode('login')">Iniciar sesión</button>
+        <button class="btn-pill" id="auth-tab-register" style="justify-content:center;" onclick="switchAuthMode('register')">Crear usuario</button>
+      </div>
+
+      <div id="auth-fields-common">
+        <input type="text" id="auth-username" class="input-dark" placeholder="Usuario (ej: oliver)" />
+        <input type="password" id="auth-password" class="input-dark" placeholder="Contraseña (mín. 4 caracteres)" />
+      </div>
+
+      <div id="auth-fields-register" style="display:none;">
+        <input type="text" id="auth-displayname" class="input-dark" placeholder="Nombre visible (ej: Oliver)" />
+        <input type="text" id="auth-roomcode" class="input-dark" style="text-transform:uppercase; font-weight:800; letter-spacing:1.5px;" value="XO-2026" placeholder="Código de pareja (ej: XO-2026)" />
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
+          <button type="button" class="btn-pill active" id="auth-slot-1" style="justify-content:center;" onclick="selectRegisterSlot(1)">🕷️ Soy Jugador 1</button>
+          <button type="button" class="btn-pill" id="auth-slot-2" style="justify-content:center;" onclick="selectRegisterSlot(2)">❤️ Soy Jugador 2</button>
+        </div>
+      </div>
+
+      <div id="auth-error" style="display:none; margin-top:10px; padding:8px 10px; border-radius:8px; background:rgba(225,29,72,0.2); border:1px solid var(--crimson-bright); font-size:0.76rem; color:#fda4af;"></div>
+
+      <button class="btn-action btn-crimson" id="auth-submit-btn" style="margin-top:12px; padding:12px;" onclick="submitAuthForm()">
+        Entrar a mi perfil XO
       </button>
     </div>
   </div>
@@ -1288,24 +1310,77 @@
       if (APP_STATE.notifications.length > 25) APP_STATE.notifications.pop();
     }
 
-    function openRoomModal() {
-      const inp = document.getElementById("room-code-input");
-      inp.value = typeof window.getXoRoomCode === "function" ? window.getXoRoomCode() : "XO-2026";
-      document.getElementById("modal-room").classList.add("open");
+    let authMode = "login";
+    let registerSlot = 1;
+
+    function switchAuthMode(mode) {
+      authMode = mode;
+      document.getElementById("auth-tab-login").classList.toggle("active", mode === "login");
+      document.getElementById("auth-tab-register").classList.toggle("active", mode === "register");
+      document.getElementById("auth-fields-register").style.display = mode === "register" ? "block" : "none";
+      document.getElementById("auth-submit-btn").textContent = mode === "login" ? "Entrar a mi perfil XO" : "Crear usuario y entrar";
+      document.getElementById("auth-error").style.display = "none";
     }
 
-    async function submitRoomCode() {
-      const val = document.getElementById("room-code-input").value.trim().toUpperCase();
-      if (val.length < 3) {
-        showComicToast("Código mínimo de 3 caracteres");
+    function selectRegisterSlot(slot) {
+      registerSlot = slot;
+      document.getElementById("auth-slot-1").classList.toggle("active", slot === 1);
+      document.getElementById("auth-slot-2").classList.toggle("active", slot === 2);
+    }
+
+    async function submitAuthForm() {
+      const errEl = document.getElementById("auth-error");
+      const btn = document.getElementById("auth-submit-btn");
+      errEl.style.display = "none";
+
+      const username = document.getElementById("auth-username").value;
+      const password = document.getElementById("auth-password").value;
+
+      btn.disabled = true;
+      try {
+        if (authMode === "login") {
+          await window.xoLogin(username, password);
+        } else {
+          const displayName = document.getElementById("auth-displayname").value;
+          const roomCode = document.getElementById("auth-roomcode").value;
+          await window.xoRegister({
+            username,
+            displayName,
+            password,
+            roomCode,
+            playerSlot: registerSlot
+          });
+        }
+        closeModal("modal-auth");
+        showComicToast("¡Sesión XO iniciada!");
+      } catch (err) {
+        errEl.textContent = err && err.message ? err.message : "Error al iniciar sesión.";
+        errEl.style.display = "block";
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function handleLogout() {
+      if (typeof window.xoLogout === "function") {
+        await window.xoLogout();
+      }
+      document.getElementById("modal-auth").classList.add("open");
+    }
+
+    window.onAuthStateChanged = function(session) {
+      if (!session) {
+        document.getElementById("modal-auth").classList.add("open");
         return;
       }
-      if (typeof window.changeXoRoom === "function") {
-        await window.changeXoRoom(val);
+      document.getElementById("modal-auth").classList.remove("open");
+      activePlayer = session.player_slot;
+      localStorage.setItem("dc_active_player", activePlayer);
+      if (session.display_name && APP_STATE.players[activePlayer]) {
+        APP_STATE.players[activePlayer].name = session.display_name;
       }
-      closeModal("modal-room");
-      showComicToast(`Conectado a sala ${val}`);
-    }
+      renderAll();
+    };
 
     // =========================================================================
     // SISTEMA DE NOTIFICACIONES PUSH / NAVEGADOR + RECORDATORIO DIARIO
@@ -1366,6 +1441,11 @@
     }
 
     function selectActivePlayer(p) {
+      const session = typeof window.getXoSession === "function" ? window.getXoSession() : null;
+      if (session && session.player_slot !== p) {
+        showComicToast(`Tu cuenta (@${session.username}) es Jugador ${session.player_slot}. Pulsa Salir para cambiar.`);
+        return;
+      }
       activePlayer = p;
       localStorage.setItem("dc_active_player", p);
       renderAll();
