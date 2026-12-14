@@ -1,11 +1,11 @@
 {
-  "name": "DOPAMINA CERO: Reto en pareja",
-  "short_name": "DOPAMINA CERO",
-  "description": "Seguimiento gamificado en pareja. Menos scroll, más vida.",
+  "name": "DOPAMINA CERO · Reto en Pareja XO",
+  "short_name": "Dopamina Cero XO",
+  "description": "Reto en pareja XO · Menos scroll, más vida.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#09090B",
-  "theme_color": "#E11D48",
+  "background_color": "#060407",
+  "theme_color": "#e11d48",
   "orientation": "portrait-primary",
   "icons": [
     {

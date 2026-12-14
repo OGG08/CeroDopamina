@@ -1,23 +1,1732 @@
-<!doctype html>
-<html lang="es" class="dark">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <meta name="theme-color" content="#E11D48" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <link rel="manifest" href="./manifest.json" />
-    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Bangers&family=Space+Grotesk:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
-    <title>DOPAMINA CERO: Reto en pareja</title>
-  </head>
-  <body class="bg-[#09090B] text-zinc-100 antialiased selection:bg-[#FF2A54] selection:text-white">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Dopamina Cero XO" />
+  <meta name="theme-color" content="#070508" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <title>DOPAMINA CERO · Reto en Pareja XO</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@600;700&family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-void: #060407;
+      --bg-card: #10090d;
+      --bg-card-elevated: #170d13;
+      --crimson: #e11d48;
+      --crimson-bright: #ff1e42;
+      --crimson-dark: #7f1d1d;
+      --crimson-glow: rgba(255, 30, 66, 0.45);
+      --neon-cyan: #22d3ee;
+      --gold: #fbbf24;
+      --text-main: #f8fafc;
+      --text-muted: #a1a1aa;
+      --border-subtle: rgba(225, 29, 72, 0.28);
+      --comic-shadow: 4px 4px 0px #000000;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-void);
+      color: var(--text-main);
+      font-family: 'Montserrat', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 50% 12%, rgba(225, 29, 72, 0.28) 0%, rgba(127, 29, 29, 0.12) 32%, transparent 65%),
+        radial-gradient(circle at 85% 75%, rgba(34, 211, 238, 0.08) 0%, transparent 45%),
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 2px, transparent 2px, transparent 6px);
+      padding-bottom: 90px;
+    }
+
+    /* Fondo decorativo Spider-Verse + After Hours */
+    .bg-scene {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .blood-moon {
+      position: absolute;
+      top: -60px;
+      right: -40px;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ff2a55 0%, #991b1b 55%, transparent 72%);
+      filter: blur(8px);
+      opacity: 0.45;
+    }
+
+    .web-corner-tl {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 220px;
+      height: 220px;
+      opacity: 0.22;
+    }
+
+    .starboy-cross {
+      position: absolute;
+      bottom: 85px;
+      right: 18px;
+      width: 48px;
+      height: 76px;
+      opacity: 0.16;
+      filter: drop-shadow(0 0 12px var(--crimson-bright));
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Cabecera Portada */
+    .hero-banner {
+      position: relative;
+      background: linear-gradient(160deg, #1b0910 0%, #090508 60%, #17080e 100%);
+      border: 2px solid var(--crimson);
+      border-radius: 18px;
+      padding: 20px 18px 18px;
+      box-shadow: 0 0 30px rgba(225, 29, 72, 0.25), var(--comic-shadow);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .top-utility-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .xo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #000;
+      border: 1.5px solid var(--crimson-bright);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+      color: #fff;
+      box-shadow: 0 0 12px var(--crimson-glow);
+    }
+
+    .xo-heart {
+      color: var(--crimson-bright);
+      text-shadow: 0 0 8px var(--crimson-bright);
+    }
+
+    .utility-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-pill {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-pill:hover, .btn-pill.active {
+      background: var(--crimson);
+      border-color: var(--crimson-bright);
+      box-shadow: 0 0 14px var(--crimson-glow);
+    }
+
+    .notif-badge {
+      background: var(--crimson-bright);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .hero-titles {
+      text-align: center;
+      margin: 6px 0 14px;
+    }
+
+    .hero-kicker {
+      font-family: 'Caveat', cursive;
+      font-size: 1.35rem;
+      color: #fda4af;
+      letter-spacing: 0.5px;
+    }
+
+    .hero-main-title {
+      font-family: 'Anton', sans-serif;
+      font-size: clamp(2.4rem, 7vw, 3.8rem);
+      line-height: 0.95;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #fff;
+      text-shadow: 3px 3px 0px var(--crimson), -1px -1px 0px var(--neon-cyan), 0 0 24px rgba(255, 30, 66, 0.55);
+      margin: 4px 0;
+    }
+
+    .hero-sub {
+      font-family: 'Caveat', cursive;
+      font-size: 1.5rem;
+      color: #fff;
+      display: inline-block;
+      border-bottom: 2px solid var(--crimson-bright);
+      padding: 0 10px 2px;
+    }
+
+    .hero-tagline {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 2.5px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      text-transform: uppercase;
+    }
+
+    /* Selector Jugadores y Nivel XP */
+    .players-strip {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 10px;
+      align-items: center;
+      margin-top: 16px;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .player-card-mini {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      transition: 0.2s;
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .player-card-mini.selected {
+      border-color: var(--crimson-bright);
+      background: rgba(225, 29, 72, 0.16);
+      box-shadow: 0 0 15px rgba(225, 29, 72, 0.25);
+    }
+
+    .avatar-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #270b14, #09060a);
+      border: 1.5px solid var(--crimson);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      flex-shrink: 0;
+    }
+
+    .player-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .player-name-input {
+      background: transparent;
+      border: none;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.25);
+      color: #fff;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 0.92rem;
+      width: 100%;
+      padding-bottom: 2px;
+    }
+
+    .player-name-input:focus {
+      outline: none;
+      border-bottom-color: var(--crimson-bright);
+    }
+
+    .player-role-tag {
+      font-size: 0.68rem;
+      color: #fda4af;
+      font-weight: 700;
+      margin-top: 3px;
+      display: block;
+    }
+
+    .vs-divider {
+      font-family: 'Anton', sans-serif;
+      color: var(--crimson-bright);
+      font-size: 1.1rem;
+      letter-spacing: 1px;
+      text-shadow: 0 0 10px var(--crimson-glow);
+    }
+
+    /* Barra XP / Racha */
+    .xp-bar-container {
+      margin-top: 12px;
+      background: rgba(0, 0, 0, 0.6);
+      border-radius: 12px;
+      padding: 10px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .xp-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .rank-label {
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .streak-pill {
+      color: #fff;
+      background: var(--crimson-dark);
+      border: 1px solid var(--crimson-bright);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #1f1218;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--crimson-dark), var(--crimson-bright), #fb7185);
+      box-shadow: 0 0 12px var(--crimson-bright);
+      transition: width 0.4s ease;
+    }
+
+    /* Navegación */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      background: var(--bg-card);
+      border: 1.5px solid rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+      padding: 10px 4px;
+      border-radius: 12px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 0.72rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: 0.2s;
+    }
+
+    .tab-btn span.icon {
+      font-size: 1.15rem;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(180deg, rgba(225, 29, 72, 0.25), rgba(16, 9, 13, 0.95));
+      border-color: var(--crimson-bright);
+      color: #fff;
+      box-shadow: 0 0 16px rgba(225, 29, 72, 0.3);
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Tarjetas Generales */
+    .card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--comic-shadow);
+    }
+
+    .card-title {
+      font-family: 'Anton', sans-serif;
+      font-size: 1.25rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #fff;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Selector de Día */
+    .day-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-card-elevated);
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 14px;
+    }
+
+    .day-nav-btn {
+      background: #000;
+      border: 1px solid var(--crimson);
+      color: #fff;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .day-info-center {
+      text-align: center;
+    }
+
+    .day-number-label {
+      font-family: 'Anton', sans-serif;
+      font-size: 1.3rem;
+      letter-spacing: 1px;
+      color: var(--crimson-bright);
+    }
+
+    .day-date-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Herramientas Rápidas: Timer 30m y Botón Pánico */
+    .quick-tools-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .tool-box {
+      background: linear-gradient(145deg, #180b11, #0c0609);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .timer-display {
+      font-family: 'Anton', sans-serif;
+      font-size: 1.8rem;
+      letter-spacing: 2px;
+      color: #fff;
+      margin: 4px 0;
+      text-shadow: 0 0 10px var(--crimson-glow);
+    }
+
+    .btn-action {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: none;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-crimson {
+      background: var(--crimson);
+      color: #fff;
+      box-shadow: 0 0 14px rgba(225, 29, 72, 0.4);
+    }
+
+    .btn-crimson:hover {
+      background: var(--crimson-bright);
+    }
+
+    .btn-panic {
+      background: repeating-linear-gradient(-45deg, #b91c1c, #b91c1c 10px, #991b1b 10px, #991b1b 20px);
+      color: #fff;
+      border: 1.5px solid #fca5a5;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    /* Tiempo de pantalla */
+    .screen-time-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .st-option {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-main);
+      padding: 9px 4px;
+      border-radius: 10px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .st-option.selected {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: #10b981;
+      color: #6ee7b7;
+    }
+
+    .st-option.selected.over-limit {
+      background: rgba(225, 29, 72, 0.25);
+      border-color: var(--crimson-bright);
+      color: #fda4af;
+    }
+
+    /* Checklist Hábitos */
+    .habit-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .habit-item.checked {
+      background: rgba(225, 29, 72, 0.14);
+      border-color: rgba(225, 29, 72, 0.5);
+    }
+
+    .habit-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid var(--crimson);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 900;
+      flex-shrink: 0;
+      background: #000;
+    }
+
+    .habit-item.checked .habit-check {
+      background: var(--crimson-bright);
+      color: #fff;
+    }
+
+    .habit-text {
+      font-size: 0.84rem;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .complete-day-btn {
+      width: 100%;
+      padding: 14px;
+      margin-top: 8px;
+      border-radius: 14px;
+      border: 2px solid #fff;
+      background: linear-gradient(90deg, var(--crimson-dark), var(--crimson-bright));
+      color: #fff;
+      font-family: 'Anton', sans-serif;
+      font-size: 1.25rem;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      box-shadow: 0 0 20px var(--crimson-glow), var(--comic-shadow);
+    }
+
+    .complete-day-btn.completed {
+      background: linear-gradient(90deg, #065f46, #10b981);
+      border-color: #a7f3d0;
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+    }
+
+    /* Mapa 30 Días */
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .day-cell {
+      background: var(--bg-card-elevated);
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 8px 4px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .day-cell.both-done {
+      border-color: var(--gold);
+      background: linear-gradient(160deg, rgba(251, 191, 36, 0.18), rgba(225, 29, 72, 0.2));
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.25);
+    }
+
+    .day-cell-num {
+      font-family: 'Anton', sans-serif;
+      font-size: 1.1rem;
+      color: #fff;
+    }
+
+    .day-cell-date {
+      font-size: 0.64rem;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .p-dots {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .p-dot {
+      font-size: 0.6rem;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+    }
+
+    .p-dot.on {
+      background: var(--crimson-bright);
+      color: #fff;
+    }
+
+    /* Citas, Recompensas y Zona Verde */
+    .week-date-card {
+      background: var(--bg-card-elevated);
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .polaroid-frame {
+      margin-top: 10px;
+      background: #f8fafc;
+      color: #090508;
+      padding: 8px 8px 14px;
+      border-radius: 6px;
+      box-shadow: 4px 4px 0 #000;
+      transform: rotate(-1deg);
+    }
+
+    .polaroid-frame img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      border-radius: 3px;
+      display: block;
+    }
+
+    .polaroid-caption {
+      font-family: 'Caveat', cursive;
+      font-size: 1.25rem;
+      font-weight: 700;
+      text-align: center;
+      margin-top: 6px;
+    }
+
+    .input-dark {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.84rem;
+      margin-top: 6px;
+    }
+
+    .input-dark:focus {
+      outline: none;
+      border-color: var(--crimson-bright);
+    }
+
+    /* Reglas Visuales */
+    .rules-trio {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .rule-box {
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border-left: 4px solid var(--crimson-bright);
+    }
+
+    .rule-box.green {
+      border-left-color: #10b981;
+    }
+
+    .rule-box.gold {
+      border-left-color: var(--gold);
+    }
+
+    .rule-box h4 {
+      font-size: 0.88rem;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .rule-box ul {
+      padding-left: 18px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Toast Cómic & Modales */
+    .comic-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.9);
+      background: #fff;
+      color: #000;
+      border: 3px solid #000;
+      box-shadow: 5px 5px 0 var(--crimson-bright);
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-family: 'Anton', sans-serif;
+      font-size: 1.05rem;
+      letter-spacing: 1px;
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      text-align: center;
+      max-width: 90vw;
+    }
+
+    .comic-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-card);
+      border: 2px solid var(--crimson-bright);
+      border-radius: 18px;
+      padding: 18px;
+      width: 100%;
+      max-width: 460px;
+      max-height: 85vh;
+      overflow-y: auto;
+      box-shadow: 0 0 30px rgba(225, 29, 72, 0.4);
+    }
+
+    .notif-item {
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border-left: 3px solid var(--crimson-bright);
+      margin-bottom: 8px;
+      font-size: 0.8rem;
+    }
+
+    .notif-time {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    @media (min-width: 680px) {
+      .rules-trio { grid-template-columns: repeat(3, 1fr); }
+      .days-grid { grid-template-columns: repeat(6, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Escena de fondo Spider-Verse x After Hours -->
+  <div class="bg-scene">
+    <div class="blood-moon"></div>
+    <svg class="web-corner-tl" viewBox="0 0 200 200" fill="none" stroke="#ff1e42" stroke-width="1.5">
+      <line x1="0" y1="0" x2="200" y2="40" />
+      <line x1="0" y1="0" x2="170" y2="110" />
+      <line x1="0" y1="0" x2="110" y2="170" />
+      <line x1="0" y1="0" x2="40" y2="200" />
+      <path d="M 45 9 Q 38 35 9 45" />
+      <path d="M 95 19 Q 78 72 19 95" />
+      <path d="M 145 29 Q 118 110 29 145" />
+    </svg>
+    <svg class="starboy-cross" viewBox="0 0 60 100" fill="none" stroke="#ff1e42" stroke-width="4">
+      <line x1="30" y1="5" x2="30" y2="95" />
+      <line x1="8" y1="30" x2="52" y2="30" />
+    </svg>
+  </div>
+
+  <div class="container">
+    <!-- CABECERA PORTADA -->
+    <header class="hero-banner">
+      <div class="top-utility-bar">
+        <div class="xo-badge">X<span class="xo-heart">❤</span>O · AFTER HOURS EDITION</div>
+        <div class="utility-actions">
+          <span class="btn-pill" id="sync-status-pill" style="cursor:default;">⏳ Conectando...</span>
+          <button class="btn-pill" onclick="openRoomModal()">🔑 Sala: <span id="room-code-label">XO-2026</span></button>
+          <button class="btn-pill" id="btn-open-notifs" onclick="openNotifModal()">
+            🔔 Avisos <span class="notif-badge" id="notif-count">0</span>
+          </button>
+          <button class="btn-pill" onclick="openAvatarModal()">🕷️ Emblemas</button>
+        </div>
+      </div>
+
+      <div class="hero-titles">
+        <div class="hero-kicker">22 Nov – 22 Dic · Dos jugadores. Un mismo objetivo ♡</div>
+        <h1 class="hero-main-title">DOPAMINA CERO</h1>
+        <div class="hero-sub">Reto en pareja</div>
+        <div class="hero-tagline">MENOS SCROLL · MÁS VIDA · SAVE YOUR TIME</div>
+      </div>
+
+      <!-- Selector de Jugador Activo -->
+      <div class="players-strip">
+        <div class="player-card-mini selected" id="card-p1" onclick="selectActivePlayer(1)">
+          <div class="avatar-box" id="avatar-p1">🕷️</div>
+          <div class="player-meta">
+            <input type="text" class="player-name-input" id="name-p1" value="Oliver" onclick="event.stopPropagation()" onchange="updatePlayerName(1, this.value)" />
+            <span class="player-role-tag" id="tag-p1">Controlando tú</span>
+          </div>
+        </div>
+
+        <div class="vs-divider">XO</div>
+
+        <div class="player-card-mini" id="card-p2" onclick="selectActivePlayer(2)">
+          <div class="avatar-box" id="avatar-p2">❤️</div>
+          <div class="player-meta">
+            <input type="text" class="player-name-input" id="name-p2" value="Mi Novia" onclick="event.stopPropagation()" onchange="updatePlayerName(2, this.value)" />
+            <span class="player-role-tag" id="tag-p2">Toca para cambiar</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra XP y Nivel -->
+      <div class="xp-bar-container">
+        <div class="xp-header">
+          <span class="rank-label" id="rank-title">Rango 1 · Novatos del Silencio</span>
+          <span class="streak-pill" id="streak-label">🔥 Racha pareja: 0 días</span>
+          <span id="xp-counter">0 XP</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="xp-progress-fill"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- NAVEGACIÓN PRINCIPAL -->
+    <nav class="nav-tabs">
+      <button class="tab-btn active" onclick="switchTab('hoy', this)">
+        <span class="icon">⚡</span>Hoy
+      </button>
+      <button class="tab-btn" onclick="switchTab('pareja', this)">
+        <span class="icon">💞</span>Mi Pareja
+      </button>
+      <button class="tab-btn" onclick="switchTab('mapa', this)">
+        <span class="icon">🗓️</span>30 Días
+      </button>
+      <button class="tab-btn" onclick="switchTab('citas', this)">
+        <span class="icon">🎬</span>Planes & XO
+      </button>
+      <button class="tab-btn" onclick="switchTab('reglas', this)">
+        <span class="icon">🛡️</span>Reglas
+      </button>
+    </nav>
+
+    <!-- TAB 1: HOY / CHECK-IN -->
+    <section id="tab-hoy" class="tab-panel active">
+      <div class="day-controls">
+        <button class="day-nav-btn" onclick="changeDay(-1)">◀</button>
+        <div class="day-info-center">
+          <div class="day-number-label" id="current-day-title">DÍA 1 / 30</div>
+          <div class="day-date-label" id="current-day-date">22 de noviembre de 2026</div>
+        </div>
+        <button class="day-nav-btn" onclick="changeDay(1)">▶</button>
+      </div>
+
+      <!-- Herramientas rápidas: Temporizador Charla 30m y Botón Pánico -->
+      <div class="quick-tools-grid">
+        <div class="tool-box">
+          <div style="font-size:0.72rem; font-weight:800; color:#fda4af;">🗣️ CHARLA SIN MÓVIL</div>
+          <div class="timer-display" id="chat-timer-display">30:00</div>
+          <button class="btn-action btn-crimson" id="btn-timer-toggle" onclick="toggleChatTimer()">Iniciar 30 min</button>
+        </div>
+        <div class="tool-box" style="padding:0; overflow:hidden;">
+          <button class="btn-action btn-panic" onclick="triggerPanicBoredom()">
+            <span style="font-size:1.3rem;">🚨</span>
+            <span>¡ME ABURRO!</span>
+            <span style="font-size:0.65rem; opacity:0.9;">Antídoto anti-scroll (+50 XP)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Control Tiempo de Pantalla -->
+      <div class="card">
+        <div class="card-title">
+          <span>📱 Tiempo de pantalla recreativo</span>
+          <span style="font-size:0.75rem; color:var(--text-muted);">Máx. 2h / día</span>
+        </div>
+        <div class="screen-time-grid" id="screen-time-options">
+          <button class="st-option" data-val="< 1h" onclick="setScreenTime('< 1h')">&lt; 1h 🔥</button>
+          <button class="st-option" data-val="1h - 1h30" onclick="setScreenTime('1h - 1h30')">1h - 1h30</button>
+          <button class="st-option" data-val="1h30 - 2h" onclick="setScreenTime('1h30 - 2h')">1h30 - 2h</button>
+          <button class="st-option over-limit" data-val="> 2h" onclick="setScreenTime('> 2h')">&gt; 2h ⚠️</button>
+        </div>
+
+        <div class="card-title" style="margin-top:14px;">
+          <span>✅ Hábitos diarios de <span id="active-player-heading">Oliver</span></span>
+        </div>
+        <div id="habits-list"></div>
+
+        <button class="complete-day-btn" id="btn-complete-day" onclick="toggleDayComplete()">
+          SELLAR DÍA COMPLETADO (+100 XP)
+        </button>
+      </div>
+    </section>
+
+    <!-- TAB 2: PROGRESO DEL OTRO JUGADOR -->
+    <section id="tab-pareja" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span id="partner-panel-title">💞 Estado de Mi Novia</span>
+          <span class="streak-pill" id="partner-days-count">0 / 30 días</span>
+        </div>
+        <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:12px;">
+          Vista en tiempo real de su progreso en el <strong id="partner-view-day">Día 1</strong>.
+        </p>
+
+        <div style="background:rgba(0,0,0,0.45); padding:12px; border-radius:12px; margin-bottom:12px;">
+          <div style="font-size:0.8rem; font-weight:700; margin-bottom:6px;">
+            📱 Tiempo de pantalla reportado: <span id="partner-screentime" style="color:var(--gold);">Sin registrar</span>
+          </div>
+          <div style="font-size:0.8rem; font-weight:700;">
+            🏁 Estado del día: <span id="partner-day-status" style="color:#fda4af;">Pendiente</span>
+          </div>
+        </div>
+
+        <div id="partner-habits-readonly"></div>
+
+        <button class="btn-action btn-crimson" style="margin-top:12px; padding:12px;" onclick="sendLoveNudge()">
+          ⚡ ENVIAR TOQUE DE ÁNIMO XO A MI PAREJA
+        </button>
+      </div>
+    </section>
+
+    <!-- TAB 3: MAPA DE 30 DÍAS -->
+    <section id="tab-mapa" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>🗓️ Mapa Cooperativo (22 Nov – 22 Dic)</span>
+        </div>
+        <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:12px;">
+          Toca cualquier día para inspeccionarlo o editarlo. Los días dorados son victorias conjuntas.
+        </p>
+        <div class="days-grid" id="days-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CITAS SEMANALES, RECOMPENSAS Y ZONA VERDE -->
+    <section id="tab-citas" class="tab-panel">
+      <!-- Cofres de Recompensa -->
+      <div class="card">
+        <div class="card-title"><span>🏆 Premios Desbloqueables en Pareja</span></div>
+        <div id="rewards-list"></div>
+      </div>
+
+      <!-- 4 Citas Semanales con Álbum Polaroid -->
+      <div class="card">
+        <div class="card-title">
+          <span>📸 4 Citas Especiales + Álbum</span>
+          <button class="btn-pill" onclick="spinDateIdea()">🎲 Idea aleatoria</button>
+        </div>
+        <div id="date-idea-banner" style="display:none; background:rgba(225,29,72,0.2); border:1px solid var(--crimson-bright); padding:10px; border-radius:10px; font-size:0.82rem; font-weight:700; margin-bottom:12px;"></div>
+        <div id="weekly-dates-list"></div>
+      </div>
+
+      <!-- Zona Verde: Pelis, Series, Juegos Coop -->
+      <div class="card">
+        <div class="card-title"><span>🍿 Zona Verde (Wishlist Permitida)</span></div>
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <input type="text" id="green-item-input" class="input-dark" style="margin-top:0;" placeholder="Peli, serie, libro o juego coop..." />
+          <button class="btn-action btn-crimson" style="width:auto; padding:0 16px;" onclick="addGreenItem()">+</button>
+        </div>
+        <div id="green-zone-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: REGLAS RÁPIDAS Y MURO SINCERO -->
+    <section id="tab-reglas" class="tab-panel">
+      <div class="card">
+        <div class="card-title"><span>🛡️ Resumen Rápido del Reto</span></div>
+        <div class="rules-trio">
+          <div class="rule-box">
+            <h4>❌ Prohibido</h4>
+            <ul>
+              <li>TikTok, Reels, Shorts, YouTube, X, Twitch.</li>
+              <li>Más de 2h/día de uso personal del móvil.</li>
+              <li>Jugar a videojuegos en solitario.</li>
+              <li>Mirar estados de WhatsApp por aburrimiento.</li>
+            </ul>
+          </div>
+          <div class="rule-box green">
+            <h4>✅ Permitido</h4>
+            <ul>
+              <li>Películas, series, documentales y libros.</li>
+              <li>Música y álbumes completos (¡After Hours!).</li>
+              <li>Videojuegos compartidos juntos.</li>
+              <li>WhatsApp solo para familia, clase/trabajo y planes.</li>
+            </ul>
+          </div>
+          <div class="rule-box gold">
+            <h4>🔥 Obligatorio</h4>
+            <ul>
+              <li>30 min diarios de charla sin móviles.</li>
+              <li>Cero móvil en las comidas ni en la cama.</li>
+              <li>1 cita especial cada semana.</li>
+              <li>Sinceridad total si hay algún desliz.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>🤝 Muro de Sinceridad (Sin dramas)</span></div>
+        <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:8px;">
+          Si alguno cae en la tentación, se apunta aquí con honestidad y se sigue adelante en equipo.
+        </p>
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <input type="text" id="honesty-input" class="input-dark" style="margin-top:0;" placeholder="Ej: Entré 5 min a YouTube sin darme cuenta..." />
+          <button class="btn-action btn-crimson" style="width:auto; padding:0 14px;" onclick="addHonestyLog()">Apuntar</button>
+        </div>
+        <div id="honesty-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Toast estilo Cómic -->
+  <div class="comic-toast" id="comic-toast">¡COMBO XO!</div>
+
+  <!-- Modal Sala Compartida -->
+  <div class="modal-overlay" id="modal-room" onclick="if(event.target===this) closeModal('modal-room')">
+    <div class="modal-box">
+      <div class="card-title">
+        <span>🔑 Sala Compartida XO</span>
+        <button class="btn-pill" onclick="closeModal('modal-room')">✕</button>
+      </div>
+      <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:10px;">
+        Pon el mismo código en ambos móviles para sincronizar vuestro progreso en tiempo real.
+      </p>
+      <input type="text" id="room-code-input" class="input-dark" style="text-transform:uppercase; font-weight:800; letter-spacing:2px;" placeholder="EJ: XO-2026" />
+      <button class="btn-action btn-crimson" style="margin-top:12px;" onclick="submitRoomCode()">
+        Conectar a esta sala
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal Notificaciones -->
+  <div class="modal-overlay" id="modal-notifs" onclick="if(event.target===this) closeModal('modal-notifs')">
+    <div class="modal-box">
+      <div class="card-title">
+        <span>🔔 Notificaciones & Recordatorios</span>
+        <button class="btn-pill" onclick="closeModal('modal-notifs')">✕</button>
+      </div>
+
+      <div style="background:rgba(225,29,72,0.14); border:1px solid var(--crimson); border-radius:12px; padding:12px; margin-bottom:14px;">
+        <div style="font-size:0.82rem; font-weight:800; margin-bottom:6px;">📲 Alertas Push en este dispositivo</div>
+        <p style="font-size:0.74rem; color:var(--text-muted); margin-bottom:8px;">
+          Recibe avisos cuando tu pareja complete su día, te mande un toque XO o llegue la hora del check-in diario.
+        </p>
+        <button class="btn-action btn-crimson" id="btn-enable-push" onclick="requestNotificationPermission()">
+          Activar Notificaciones del Sistema
+        </button>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-top:10px; gap:8px;">
+          <label style="font-size:0.76rem; font-weight:700;">⏰ Recordatorio diario:</label>
+          <input type="time" id="daily-reminder-time" value="21:30" class="input-dark" style="width:auto; margin-top:0;" onchange="saveReminderTime(this.value)" />
+        </div>
+      </div>
+
+      <div style="font-size:0.8rem; font-weight:800; margin-bottom:8px;">Actividad reciente de la pareja:</div>
+      <div id="notif-history-list"></div>
+    </div>
+  </div>
+
+  <!-- Modal Selector Emblemas -->
+  <div class="modal-overlay" id="modal-avatars" onclick="if(event.target===this) closeModal('modal-avatars')">
+    <div class="modal-box">
+      <div class="card-title">
+        <span>🕷️ Elige vuestros emblemas XO</span>
+        <button class="btn-pill" onclick="closeModal('modal-avatars')">✕</button>
+      </div>
+      <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:10px;">
+        Emblema para <strong id="avatar-modal-player-name">Oliver</strong>:
+      </p>
+      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px;" id="avatar-choices"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/xo-sync.ts"></script>
+
+  <script>
+    // =========================================================================
+    // CONFIGURACIÓN Y ESTADO CENTRAL (CONECTADO A SUPABASE EN TIEMPO REAL)
+    // =========================================================================
+    const START_DATE = new Date(2026, 10, 22); // 22 Noviembre 2026
+    const TOTAL_DAYS = 30;
+
+    const HABITS_DEF = [
+      { id: 'no_social', label: '0% Redes sociales / vídeos cortos (TikTok, Reels, YT)' },
+      { id: 'chat_30', label: '🗣️ 30+ min de charla real sin teléfonos' },
+      { id: 'no_meals', label: '🍽️ Cero móvil durante las comidas' },
+      { id: 'no_bed', label: '🛌 Dormir sin el móvil al lado de la cama' },
+      { id: 'no_solo_game', label: '🎮 Cero videojuegos en solitario' },
+      { id: 'offline_act', label: '🚶 Salir a caminar / actividad fuera de pantallas' },
+      { id: 'boredom', label: '🧠 Tolerar el aburrimiento sin mirar el móvil' }
+    ];
+
+    const DATE_IDEAS = [
+      "Cocinar juntos una receta nueva con música de The Weeknd de fondo",
+      "Noche de cine en casa con palomitas caseras y móviles en otra habitación",
+      "Salir a caminar al atardecer sin rumbo fijo y tomar algo caliente",
+      "Torneo de juegos de mesa o cartas con apuesta divertida",
+      "Sesión de videojuegos cooperativos en el sofá",
+      "Excursión corta o descubrir un mirador nocturno de la ciudad",
+      "Hacer un álbum o dibujar vuestros momentos favoritos del año"
+    ];
+
+    const PANIC_CHALLENGES = [
+      "¡Reto 5 min! Hazle un retrato rápido en papel a tu pareja sin mirar el móvil.",
+      "¡Reto musical! Pon una canción entera de After Hours y escúchala con los ojos cerrados.",
+      "¡Reto conexión! Pregúntale a tu pareja cuál es su plan soñado para estas Navidades.",
+      "¡Reto físico! Haz 20 flexiones o estira 5 minutos para resetear la dopamina.",
+      "¡Reto creativo! Escribe en una nota 3 cosas que admiras de tu pareja hoy."
+    ];
+
+    const AVATAR_OPTIONS = ["🕷️", "🕸️", "❤️", "✝️", "🦇", "🌙", "🔥", "👑"];
+
+    const DEFAULT_STATE = {
+      players: {
+        1: { name: "Oliver", avatar: "🕷️" },
+        2: { name: "Mi Novia", avatar: "❤️" }
+      },
+      days: {},
+      weeklyDates: [
+        { week: 1, title: "Cita Semana 1", done: false, photo: "" },
+        { week: 2, title: "Cita Semana 2", done: false, photo: "" },
+        { week: 3, title: "Cita Semana 3", done: false, photo: "" },
+        { week: 4, title: "Cita Semana 4", done: false, photo: "" }
+      ],
+      rewards: [
+        { day: 7, title: "Elegir película / cena sin veto", unlocked: false },
+        { day: 15, title: "Masaje relajante de 20 min", unlocked: false },
+        { day: 22, title: "Cita sorpresa preparada por el otro", unlocked: false },
+        { day: 30, title: "Gran celebración Navidad XO", unlocked: false }
+      ],
+      greenZone: [
+        "Escuchar completo el álbum After Hours",
+        "Maratón Spider-Man: Across the Spider-Verse"
+      ],
+      honestyLog: [],
+      notifications: [],
+      bonusXp: 0
+    };
+
+    let activePlayer = Number(localStorage.getItem("dc_active_player")) || 1;
+    let selectedDay = 1;
+    let APP_STATE = loadState();
+    let timerSeconds = 30 * 60;
+    let timerInterval = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem("dopamina_cero_xo_state");
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem("dopamina_cero_xo_state", JSON.stringify(APP_STATE));
+      if (typeof window.syncStateToDatabase === "function") {
+        window.syncStateToDatabase(APP_STATE);
+      }
+      renderAll();
+    }
+
+    window.onRemoteStateUpdate = function(remoteState) {
+      if (!remoteState) return;
+      const prevNotifCount = (APP_STATE.notifications || []).length;
+      APP_STATE = { ...structuredClone(DEFAULT_STATE), ...remoteState };
+      localStorage.setItem("dopamina_cero_xo_state", JSON.stringify(APP_STATE));
+
+      const newNotifs = APP_STATE.notifications || [];
+      if (newNotifs.length > prevNotifCount) {
+        const latest = newNotifs[0];
+        if (latest.fromPlayer !== activePlayer) {
+          sendSystemNotification("DOPAMINA CERO XO", latest.text);
+          showComicToast(latest.text);
+        }
+      }
+      renderAll();
+    };
+
+    function pushActivityNotification(text) {
+      const entry = {
+        id: Date.now(),
+        fromPlayer: activePlayer,
+        text,
+        time: new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })
+      };
+      APP_STATE.notifications.unshift(entry);
+      if (APP_STATE.notifications.length > 25) APP_STATE.notifications.pop();
+    }
+
+    function openRoomModal() {
+      const inp = document.getElementById("room-code-input");
+      inp.value = typeof window.getXoRoomCode === "function" ? window.getXoRoomCode() : "XO-2026";
+      document.getElementById("modal-room").classList.add("open");
+    }
+
+    async function submitRoomCode() {
+      const val = document.getElementById("room-code-input").value.trim().toUpperCase();
+      if (val.length < 3) {
+        showComicToast("Código mínimo de 3 caracteres");
+        return;
+      }
+      if (typeof window.changeXoRoom === "function") {
+        await window.changeXoRoom(val);
+      }
+      closeModal("modal-room");
+      showComicToast(`Conectado a sala ${val}`);
+    }
+
+    // =========================================================================
+    // SISTEMA DE NOTIFICACIONES PUSH / NAVEGADOR + RECORDATORIO DIARIO
+    // =========================================================================
+    function requestNotificationPermission() {
+      if (!("Notification" in window)) {
+        showComicToast("Tu navegador no soporta notificaciones push");
+        return;
+      }
+      Notification.requestPermission().then(perm => {
+        if (perm === "granted") {
+          showComicToast("¡Notificaciones XO activadas!");
+          sendSystemNotification("DOPAMINA CERO XO", "Avisos en pareja activados. ¡A por los 30 días!");
+        } else {
+          showComicToast("Permiso denegado. En iPhone añade la web a Inicio primero.");
+        }
+      });
+    }
+
+    function sendSystemNotification(title, body) {
+      if ("vibrate" in navigator) navigator.vibrate([120, 60, 120]);
+      if ("Notification" in window && Notification.permission === "granted") {
+        try {
+          new Notification(title, { body });
+        } catch (e) {
+          console.log("Notificación SW fallback", e);
+        }
+      }
+    }
+
+    function saveReminderTime(val) {
+      localStorage.setItem("dc_reminder_time", val);
+      showComicToast(`Recordatorio diario fijado a las ${val}`);
+    }
+
+    setInterval(() => {
+      const target = localStorage.getItem("dc_reminder_time") || "21:30";
+      const now = new Date();
+      const currentHM = now.toTimeString().slice(0, 5);
+      const todayKey = now.toISOString().slice(0, 10);
+      if (currentHM === target && localStorage.getItem("dc_last_reminded") !== todayKey) {
+        localStorage.setItem("dc_last_reminded", todayKey);
+        sendSystemNotification("⏰ DOPAMINA CERO · Check-in", "¡Hora de vuestros 30 min de charla sin móvil y sellar el día!");
+      }
+    }, 30000);
+
+    // =========================================================================
+    // LÓGICA DE JUEGO, DÍAS Y HÁBITOS
+    // =========================================================================
+    function getDayData(dayNum) {
+      if (!APP_STATE.days[dayNum]) {
+        APP_STATE.days[dayNum] = {
+          1: { habits: {}, screenTime: "", completed: false },
+          2: { habits: {}, screenTime: "", completed: false }
+        };
+      }
+      return APP_STATE.days[dayNum];
+    }
+
+    function selectActivePlayer(p) {
+      activePlayer = p;
+      localStorage.setItem("dc_active_player", p);
+      renderAll();
+    }
+
+    function updatePlayerName(p, newName) {
+      APP_STATE.players[p].name = newName.trim() || `Jugador ${p}`;
+      saveState();
+    }
+
+    function changeDay(delta) {
+      selectedDay = Math.max(1, Math.min(TOTAL_DAYS, selectedDay + delta));
+      renderAll();
+    }
+
+    function setScreenTime(val) {
+      const dayData = getDayData(selectedDay)[activePlayer];
+      dayData.screenTime = val;
+      saveState();
+    }
+
+    function toggleHabit(habitId) {
+      const dayData = getDayData(selectedDay)[activePlayer];
+      dayData.habits[habitId] = !dayData.habits[habitId];
+      saveState();
+    }
+
+    function toggleDayComplete() {
+      const dayObj = getDayData(selectedDay);
+      const mine = dayObj[activePlayer];
+      mine.completed = !mine.completed;
+
+      const myName = APP_STATE.players[activePlayer].name;
+      if (mine.completed) {
+        const both = dayObj[1].completed && dayObj[2].completed;
+        const msg = both
+          ? `🔥 ¡COMBO XO! ${myName} y su pareja han completado el Día ${selectedDay}`
+          : `✅ ${myName} ha sellado el Día ${selectedDay} (+100 XP)`;
+        pushActivityNotification(msg);
+        showComicToast(msg);
+      }
+      saveState();
+    }
+
+    function sendLoveNudge() {
+      const myName = APP_STATE.players[activePlayer].name;
+      const partnerName = APP_STATE.players[activePlayer === 1 ? 2 : 1].name;
+      const msg = `⚡ ${myName} le manda un toque XO de ánimo a ${partnerName} ❤️`;
+      pushActivityNotification(msg);
+      showComicToast(`¡Toque enviado a ${partnerName}!`);
+      saveState();
+    }
+
+    function toggleChatTimer() {
+      const btn = document.getElementById("btn-timer-toggle");
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.textContent = "Reanudar";
+        return;
+      }
+      btn.textContent = "Pausar";
+      timerInterval = setInterval(() => {
+        timerSeconds--;
+        updateTimerUI();
+        if (timerSeconds <= 0) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          timerSeconds = 30 * 60;
+          btn.textContent = "Iniciar 30 min";
+          getDayData(selectedDay)[activePlayer].habits["chat_30"] = true;
+          sendSystemNotification("🗣️ ¡30 MINUTOS COMPLETADOS!", "Hábito de charla diaria marcado automáticamente.");
+          showComicToast("¡30 MIN DE CHARLA COMPLETADOS!");
+          saveState();
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
+      const s = String(timerSeconds % 60).padStart(2, "0");
+      document.getElementById("chat-timer-display").textContent = `${m}:${s}`;
+    }
+
+    function triggerPanicBoredom() {
+      const idea = PANIC_CHALLENGES[Math.floor(Math.random() * PANIC_CHALLENGES.length)];
+      APP_STATE.bonusXp = (APP_STATE.bonusXp || 0) + 50;
+      showComicToast(idea);
+      saveState();
+    }
+
+    function spinDateIdea() {
+      const banner = document.getElementById("date-idea-banner");
+      const idea = DATE_IDEAS[Math.floor(Math.random() * DATE_IDEAS.length)];
+      banner.style.display = "block";
+      banner.textContent = `💡 Idea XO: ${idea}`;
+    }
+
+    function toggleWeeklyDate(idx) {
+      APP_STATE.weeklyDates[idx].done = !APP_STATE.weeklyDates[idx].done;
+      if (APP_STATE.weeklyDates[idx].done) {
+        const myName = APP_STATE.players[activePlayer].name;
+        pushActivityNotification(`📸 ${myName} marcó completada la Cita de la Semana ${idx + 1} (+250 XP)`);
+        showComicToast("¡CITA SEMANAL COMPLETADA! +250 XP");
+      }
+      saveState();
+    }
+
+    function uploadDatePhoto(idx, input) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement("canvas");
+          const maxW = 600;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          APP_STATE.weeklyDates[idx].photo = canvas.toDataURL("image/jpeg", 0.72);
+          saveState();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function updateRewardTitle(idx, val) {
+      APP_STATE.rewards[idx].title = val;
+      saveState();
+    }
+
+    function addGreenItem() {
+      const inp = document.getElementById("green-item-input");
+      if (!inp.value.trim()) return;
+      APP_STATE.greenZone.unshift(inp.value.trim());
+      inp.value = "";
+      saveState();
+    }
+
+    function removeGreenItem(idx) {
+      APP_STATE.greenZone.splice(idx, 1);
+      saveState();
+    }
+
+    function addHonestyLog() {
+      const inp = document.getElementById("honesty-input");
+      if (!inp.value.trim()) return;
+      const who = APP_STATE.players[activePlayer].name;
+      const text = `${who}: ${inp.value.trim()}`;
+      APP_STATE.honestyLog.unshift({ text, date: `Día ${selectedDay}` });
+      pushActivityNotification(`🤝 Muro Sincero · ${text}`);
+      inp.value = "";
+      saveState();
+    }
+
+    // =========================================================================
+    // RENDERIZADO DE INTERFAZ
+    // =========================================================================
+    function renderAll() {
+      [1, 2].forEach(p => {
+        document.getElementById(`name-p${p}`).value = APP_STATE.players[p].name;
+        document.getElementById(`avatar-p${p}`).textContent = APP_STATE.players[p].avatar;
+        document.getElementById(`card-p${p}`).classList.toggle("selected", activePlayer === p);
+        document.getElementById(`tag-p${p}`).textContent = activePlayer === p ? "Controlando tú" : "Toca para cambiar";
+      });
+
+      let completedCount = 0;
+      let sharedStreak = 0;
+      let tempStreak = 0;
+      for (let d = 1; d <= TOTAL_DAYS; d++) {
+        const dayObj = getDayData(d);
+        if (dayObj[1].completed) completedCount++;
+        if (dayObj[2].completed) completedCount++;
+        if (dayObj[1].completed && dayObj[2].completed) {
+          tempStreak++;
+          if (tempStreak > sharedStreak) sharedStreak = tempStreak;
+        } else {
+          tempStreak = 0;
+        }
+      }
+      const datesDone = APP_STATE.weeklyDates.filter(w => w.done).length;
+      const totalXp = (completedCount * 100) + (datesDone * 250) + (APP_STATE.bonusXp || 0);
+
+      let rank = "Rango 1 · Novatos del Silencio";
+      if (totalXp >= 4500) rank = "Rango 4 · Leyendas XO · Dopamina Cero";
+      else if (totalXp >= 2500) rank = "Rango 3 · Maestros del Mundo Real";
+      else if (totalXp >= 1000) rank = "Rango 2 · Agentes Sin Scroll";
+
+      document.getElementById("rank-title").textContent = rank;
+      document.getElementById("streak-label").textContent = `🔥 Racha pareja: ${sharedStreak} días`;
+      document.getElementById("xp-counter").textContent = `${totalXp} XP`;
+      document.getElementById("xp-progress-fill").style.width = `${Math.min(100, (totalXp / 6000) * 100)}%`;
+
+      const dateObj = new Date(START_DATE);
+      dateObj.setDate(START_DATE.getDate() + (selectedDay - 1));
+      document.getElementById("current-day-title").textContent = `DÍA ${selectedDay} / ${TOTAL_DAYS}`;
+      document.getElementById("current-day-date").textContent = dateObj.toLocaleDateString("es-ES", {
+        weekday: "long", day: "numeric", month: "long"
+      });
+
+      const myName = APP_STATE.players[activePlayer].name;
+      document.getElementById("active-player-heading").textContent = myName;
+      const myDay = getDayData(selectedDay)[activePlayer];
+
+      document.querySelectorAll(".st-option").forEach(btn => {
+        btn.classList.toggle("selected", btn.dataset.val === myDay.screenTime);
+      });
+
+      const habitsContainer = document.getElementById("habits-list");
+      habitsContainer.innerHTML = HABITS_DEF.map(h => {
+        const checked = !!myDay.habits[h.id];
+        return `
+          <div class="habit-item ${checked ? "checked" : ""}" onclick="toggleHabit('${h.id}')">
+            <div class="habit-check">${checked ? "✓" : ""}</div>
+            <div class="habit-text">${h.label}</div>
+          </div>
+        `;
+      }).join("");
+
+      const completeBtn = document.getElementById("btn-complete-day");
+      completeBtn.classList.toggle("completed", myDay.completed);
+      completeBtn.textContent = myDay.completed
+        ? `✅ DÍA ${selectedDay} SELLADO POR ${myName.toUpperCase()}`
+        : `SELLAR DÍA COMPLETADO (+100 XP)`;
+
+      const partnerId = activePlayer === 1 ? 2 : 1;
+      const partnerName = APP_STATE.players[partnerId].name;
+      const partnerDay = getDayData(selectedDay)[partnerId];
+      let partnerTotalDays = 0;
+      for (let d = 1; d <= TOTAL_DAYS; d++) {
+        if (getDayData(d)[partnerId].completed) partnerTotalDays++;
+      }
+
+      document.getElementById("partner-panel-title").textContent = `${APP_STATE.players[partnerId].avatar} Estado de ${partnerName}`;
+      document.getElementById("partner-days-count").textContent = `${partnerTotalDays} / 30 días`;
+      document.getElementById("partner-view-day").textContent = `Día ${selectedDay}`;
+      document.getElementById("partner-screentime").textContent = partnerDay.screenTime || "Sin registrar aún";
+      document.getElementById("partner-day-status").textContent = partnerDay.completed ? "✅ ¡Día completado!" : "⏳ En progreso";
+      document.getElementById("partner-habits-readonly").innerHTML = HABITS_DEF.map(h => {
+        const ok = !!partnerDay.habits[h.id];
+        return `<div style="font-size:0.8rem; padding:6px 0; color:${ok ? "#6ee7b7" : "#a1a1aa"};">${ok ? "✅" : "⬜"} ${h.label}</div>`;
+      }).join("");
+
+      const grid = document.getElementById("days-grid");
+      let gridHTML = "";
+      for (let d = 1; d <= TOTAL_DAYS; d++) {
+        const dObj = getDayData(d);
+        const dt = new Date(START_DATE);
+        dt.setDate(START_DATE.getDate() + (d - 1));
+        const labelDt = dt.toLocaleDateString("es-ES", { day: "2-digit", month: "short" });
+        const both = dObj[1].completed && dObj[2].completed;
+        gridHTML += `
+          <div class="day-cell ${both ? "both-done" : ""}" onclick="selectedDay=${d}; switchTab('hoy', document.querySelector('.tab-btn'))">
+            <div class="day-cell-num">${d}</div>
+            <div class="day-cell-date">${labelDt}</div>
+            <div class="p-dots">
+              <span class="p-dot ${dObj[1].completed ? "on" : ""}">P1</span>
+              <span class="p-dot ${dObj[2].completed ? "on" : ""}">P2</span>
+            </div>
+          </div>
+        `;
+      }
+      grid.innerHTML = gridHTML;
+
+      document.getElementById("rewards-list").innerHTML = APP_STATE.rewards.map((r, idx) => {
+        const unlocked = sharedStreak >= r.day || completedCount >= r.day * 2;
+        return `
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+            <span class="streak-pill">${unlocked ? "🔓" : "🔒"} Día ${r.day}</span>
+            <input type="text" class="input-dark" style="margin-top:0;" value="${r.title}" onchange="updateRewardTitle(${idx}, this.value)" />
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("weekly-dates-list").innerHTML = APP_STATE.weeklyDates.map((w, idx) => `
+        <div class="week-date-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <strong style="font-size:0.9rem;">${w.done ? "✅" : "❤️"} ${w.title}</strong>
+            <div style="display:flex; gap:6px;">
+              <label class="btn-pill" style="cursor:pointer;">
+                📷 Foto <input type="file" accept="image/*" style="display:none;" onchange="uploadDatePhoto(${idx}, this)" />
+              </label>
+              <button class="btn-pill ${w.done ? "active" : ""}" onclick="toggleWeeklyDate(${idx})">
+                ${w.done ? "Hecha" : "Marcar"}
+              </button>
+            </div>
+          </div>
+          ${w.photo ? `
+            <div class="polaroid-frame">
+              <img src="${w.photo}" alt="Recuerdo Cita ${w.week}" />
+              <div class="polaroid-caption">Semana ${w.week} · Dopamina Cero XO ♡</div>
+            </div>
+          ` : ""}
+        </div>
+      `).join("");
+
+      document.getElementById("green-zone-list").innerHTML = APP_STATE.greenZone.map((item, idx) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; background:rgba(255,255,255,0.04); border-radius:8px; margin-bottom:6px; font-size:0.82rem;">
+          <span>🎬 ${item}</span>
+          <button style="background:none; border:none; color:#fda4af; cursor:pointer; font-weight:900;" onclick="removeGreenItem(${idx})">✕</button>
+        </div>
+      `).join("");
+
+      document.getElementById("honesty-list").innerHTML = APP_STATE.honestyLog.length
+        ? APP_STATE.honestyLog.map(h => `
+            <div class="notif-item">
+              <div>${h.text}</div>
+              <div class="notif-time">${h.date} · Seguimos adelante en equipo</div>
+            </div>
+          `).join("")
+        : `<div style="font-size:0.78rem; color:var(--text-muted);">¡Cero deslices apuntados de momento! 🔥</div>`;
+
+      document.getElementById("notif-count").textContent = APP_STATE.notifications.length;
+      document.getElementById("notif-history-list").innerHTML = APP_STATE.notifications.length
+        ? APP_STATE.notifications.map(n => `
+            <div class="notif-item">
+              <div>${n.text}</div>
+              <div class="notif-time">${n.time}</div>
+            </div>
+          `).join("")
+        : `<div style="font-size:0.78rem; color:var(--text-muted);">Aún no hay avisos recientes.</div>`;
+    }
+
+    function switchTab(tabName, btnEl) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(`tab-${tabName}`).classList.add("active");
+      if (btnEl) btnEl.classList.add("active");
+    }
+
+    function openNotifModal() {
+      document.getElementById("daily-reminder-time").value = localStorage.getItem("dc_reminder_time") || "21:30";
+      document.getElementById("modal-notifs").classList.add("open");
+    }
+
+    function openAvatarModal() {
+      document.getElementById("avatar-modal-player-name").textContent = APP_STATE.players[activePlayer].name;
+      document.getElementById("avatar-choices").innerHTML = AVATAR_OPTIONS.map(av => `
+        <button class="avatar-box" style="width:100%; height:54px; cursor:pointer; font-size:1.6rem;"
+          onclick="APP_STATE.players[activePlayer].avatar='${av}'; saveState(); closeModal('modal-avatars');">
+          ${av}
+        </button>
+      `).join("");
+      document.getElementById("modal-avatars").classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function showComicToast(msg) {
+      const toast = document.getElementById("comic-toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 3200);
+    }
+
+    renderAll();
+  </script>
+</body>
 </html>
